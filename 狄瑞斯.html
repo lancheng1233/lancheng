@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dear.</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #000;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 0 20px;
+        }
+        /* 从上到下的光束效果 */
+        .light-beam {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top center, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 60%);
+            pointer-events: none;
+            z-index: 5;
+        }
+        /* 羽毛飘落容器 */
+        .feather-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        /* 羽毛样式（添加白色泛光） */
+        .feather {
+            position: absolute;
+            background-image: url("http://lancheng1234.oss-cn-beijing.aliyuncs.com/tupian2/IMG_20250917_215026_50468e9a5f.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            /* 白色泛光效果 */
+            filter: drop-shadow(0 0 6px rgba(255,255,255,0.9));
+        }
+        /* 羽毛飘落动画 */
+        @keyframes fall {
+            0% {
+                transform: translateY(-10%) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        /* 音符开关 */
+        .music-switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 32px;
+            color: #666;
+            cursor: pointer;
+            transition: color 0.3s;
+            z-index: 20;
+        }
+        .music-switch.active {
+            color: #fff;
+            text-shadow: 0 0 10px #fff, 0 0 20px #fff;
+        }
+        /* 唱片容器 - 响应式尺寸 */
+        .record-container {
+            position: relative;
+            width: 70vw;
+            height: 70vw;
+            max-width: 300px;
+            max-height: 300px;
+            z-index: 20;
+        }
+        /* 唱片底盘 */
+        .record-base {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-color: #333;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* 底盘中心点 - 响应式尺寸 */
+        .base-dot {
+            width: 10vw;
+            height: 10vw;
+            max-width: 30px;
+            max-height: 30px;
+            border-radius: 50%;
+            background-color: #000;
+        }
+        /* 可旋转唱片 */
+        .record-disc {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            background-image: url("http://lancheng1234.oss-cn-beijing.aliyuncs.com/tupian1/ECC443FD7273DC1D80A96232048DF2BB.jpg");
+            background-size: cover;
+            background-position: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            transition: transform 0.2s;
+            box-shadow: 0 0 15px transparent;
+            transition: box-shadow 0.3s;
+        }
+        .record-disc.rotating {
+            box-shadow: 0 0 15px #fff, 0 0 30px rgba(255,255,255,0.8);
+        }
+        /* 唱片中心点 - 响应式尺寸 */
+        .disc-dot {
+            width: 6.5vw;
+            height: 6.5vw;
+            max-width: 20px;
+            max-height: 20px;
+            border-radius: 50%;
+            background-color: #fff;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        /* 旋转动画 */
+        @keyframes rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .record-disc.rotating {
+            animation: rotate 8s linear infinite;
+        }
+        /* 固定文字区 - 响应式适配 */
+        .fixed-text {
+            margin-top: 30px;
+            width: 90vw;
+            max-width: 300px;
+            min-height: 100px;
+            height: auto;
+            color: #fff;
+            border-radius: 8px;
+            padding: 15px 10px;
+            font-size: 16px;
+            text-align: center;
+            text-shadow: 0 0 8px #fff, 0 0 15px #fff;
+            line-height: 1.6;
+            z-index: 20;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <!-- 光束效果容器 -->
+    <div class="light-beam"></div>
+    <!-- 羽毛飘落容器 -->
+    <div class="feather-container" id="featherContainer"></div>
+
+    <!-- 音符开关 -->
+    <div class="music-switch" id="switch">♪</div>
+    
+    <!-- 唱片区域 -->
+    <div class="record-container">
+        <div class="record-base">
+            <div class="base-dot"></div>
+        </div>
+        <div class="record-disc" id="disc">
+            <div class="disc-dot"></div>
+        </div>
+    </div>
+    
+    <!-- 固定文字区 -->
+    <div class="fixed-text">
+        Waltz Under Moonlight<br>
+        - --- .- .-.. .-.. - .... . -... . .- ..- - . -.-- - .... .- - .-- .. .-.. .-.. -.. .. .
+        <br>如果没声音记得点击右上角的音符哦～
+        <br>不要外传哦，不然我会难过的(^^)～
+    </div>
+    
+    <!-- 音频元素（添加loop属性实现循环播放） -->
+    <audio id="audio" src="http://lancheng1234.oss-cn-beijing.aliyuncs.com/audio/Waltz_Under_Moonlight.mp3" loop></audio>
+
+    <script>
+        const switchBtn = document.getElementById('switch');
+        const audio = document.getElementById('audio');
+        const disc = document.getElementById('disc');
+        const featherContainer = document.getElementById('featherContainer');
+        let isPlaying = false;
+
+        // 生成飘落的羽毛 - 适配手机尺寸
+        function createFeathers() {
+            const featherCount = 8;
+            const featherSizes = [15, 20, 25];
+            for (let i = 0; i < featherCount; i++) {
+                const feather = document.createElement('div');
+                feather.classList.add('feather');
+
+                // 随机尺寸
+                const size = featherSizes[Math.floor(Math.random() * featherSizes.length)];
+                feather.style.width = `${size}px`;
+                feather.style.height = `${size}px`;
+
+                // 随机水平位置
+                feather.style.left = `${Math.random() * 100}%`;
+
+                // 随机动画时长（8-18秒）
+                const duration = 8 + Math.random() * 10;
+                feather.style.animationDuration = `${duration}s`;
+
+                // 随机动画延迟（0-8秒）
+                const delay = Math.random() * 8;
+                feather.style.animationDelay = `${delay}s`;
+
+                // 随机旋转幅度（-30到30度）
+                const rotate = -30 + Math.random() * 60;
+                feather.style.transform = `rotate(${rotate}deg)`;
+
+                featherContainer.appendChild(feather);
+            }
+        }
+
+        // 页面加载完成后执行
+        window.onload = function() {
+            createFeathers();
+            // 自动播放音频
+            audio.play().catch(err => {
+                console.log("自动播放受限，可手动点击音符开启");
+            }).then(() => {
+                disc.classList.add('rotating');
+                switchBtn.classList.add('active');
+                isPlaying = true;
+            });
+        };
+
+        // 开关点击事件
+        switchBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                disc.classList.remove('rotating');
+                switchBtn.classList.remove('active');
+            } else {
+                audio.play();
+                disc.classList.add('rotating');
+                switchBtn.classList.add('active');
+            }
+            isPlaying = !isPlaying;
+        });
+    </script>
+</body>
+</html>
